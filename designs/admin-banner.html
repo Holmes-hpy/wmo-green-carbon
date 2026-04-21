@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>绿色碳咨询 - 管理后台 - Banner管理</title>
+    <style>
+        /* ========== Reset & Base ========== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: #f0f2f5; color: #333; min-height: 100vh;
+        }
+
+        .layout { display: flex; min-height: 100vh; }
+
+        /* ========== Sidebar ========== */
+        .sidebar {
+            width: 240px; background: #001529; flex-shrink: 0;
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        }
+
+        .sidebar-logo {
+            height: 64px; display: flex; align-items: center;
+            padding: 0 20px; background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-logo .logo-icon {
+            width: 32px; height: 32px; background: #1B5E20;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; margin-right: 12px;
+        }
+
+        .sidebar-logo .logo-icon svg { width: 20px; height: 20px; fill: #fff; }
+        .sidebar-logo .logo-text { color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; }
+
+        .sidebar-menu { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+        .menu-group-title {
+            padding: 16px 24px 8px; font-size: 12px;
+            color: rgba(255,255,255,0.35); letter-spacing: 1px;
+        }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 0 24px;
+            height: 44px; color: rgba(255,255,255,0.65); font-size: 14px;
+            cursor: pointer; transition: all 0.3s; text-decoration: none; gap: 10px;
+        }
+
+        .menu-item:hover { color: #fff; background: rgba(255,255,255,0.08); }
+        .menu-item.active { color: #fff; background: #1B5E20; }
+
+        .menu-item .menu-icon { width: 18px; height: 18px; flex-shrink: 0; }
+        .menu-item .menu-icon svg { width: 18px; height: 18px; fill: currentColor; }
+
+        .menu-item .arrow { margin-left: auto; font-size: 10px; transition: transform 0.3s; }
+        .menu-item.expanded .arrow { transform: rotate(90deg); }
+
+        .submenu-list { display: none; }
+        .submenu-list.show { display: block; }
+        .submenu-list .menu-item { padding-left: 52px; height: 40px; font-size: 13px; }
+
+        /* ========== Main Content ========== */
+        .main-content {
+            flex: 1; margin-left: 240px;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        /* ========== Top Header ========== */
+        .top-header {
+            height: 64px; background: #fff; display: flex;
+            align-items: center; justify-content: space-between;
+            padding: 0 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            position: sticky; top: 0; z-index: 50;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .breadcrumb { font-size: 14px; color: #8c8c8c; }
+        .breadcrumb span { color: #333; }
+
+        .header-right { display: flex; align-items: center; gap: 20px; }
+
+        .header-notification {
+            width: 36px; height: 36px; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; border-radius: 50%;
+            transition: background 0.3s; position: relative;
+        }
+
+        .header-notification:hover { background: #f5f5f5; }
+        .header-notification svg { width: 20px; height: 20px; fill: #666; }
+
+        .notification-dot {
+            position: absolute; top: 6px; right: 6px;
+            width: 8px; height: 8px; background: #f5222d;
+            border-radius: 50%; border: 1px solid #fff;
+        }
+
+        .admin-info {
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer; padding: 4px 8px; border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .admin-info:hover { background: #f5f5f5; }
+
+        .admin-avatar {
+            width: 32px; height: 32px; background: #1B5E20;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 14px; font-weight: 500;
+        }
+
+        .admin-name { font-size: 14px; color: #333; }
+        .admin-role { font-size: 12px; color: #8c8c8c; }
+
+        .logout-btn {
+            font-size: 14px; color: #8c8c8c; cursor: pointer;
+            padding: 6px 12px; border-radius: 4px; transition: all 0.3s; text-decoration: none;
+        }
+
+        .logout-btn:hover { color: #f5222d; background: #fff1f0; }
+
+        /* ========== Page Content ========== */
+        .page-content { padding: 24px; flex: 1; }
+
+        .page-title {
+            font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 24px;
+        }
+
+        /* ========== Buttons ========== */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 36px; padding: 0 16px; border: 1px solid #d9d9d9;
+            border-radius: 6px; font-size: 14px; cursor: pointer;
+            transition: all 0.3s; gap: 6px; background: #fff; color: #333;
+            white-space: nowrap;
+        }
+
+        .btn:hover { border-color: #1B5E20; color: #1B5E20; }
+
+        .btn-primary {
+            background: #1B5E20; color: #fff; border-color: #1B5E20;
+        }
+
+        .btn-primary:hover {
+            background: #2E7D32; border-color: #2E7D32; color: #fff;
+            box-shadow: 0 2px 8px rgba(27,94,32,0.3);
+        }
+
+        .btn-danger {
+            color: #f5222d; border-color: #ffa39e; background: #fff1f0;
+        }
+
+        .btn-danger:hover {
+            background: #f5222d; color: #fff; border-color: #f5222d;
+        }
+
+        .btn-link {
+            border: none; background: none; color: #1B5E20;
+            padding: 0 6px; height: auto; font-size: 13px;
+        }
+
+        .btn-link:hover { color: #2E7D32; background: none; }
+        .btn-link.danger { color: #f5222d; }
+        .btn-link.danger:hover { color: #ff4d4f; }
+
+        /* ========== Toolbar ========== */
+        .toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .toolbar-left { display: flex; gap: 10px; }
+        .toolbar-right { font-size: 13px; color: #8c8c8c; }
+
+        /* ========== Banner Cards Grid ========== */
+        .banner-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+        }
+
+        .banner-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .banner-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .banner-card.dragging {
+            opacity: 0.6;
+            border-color: #1B5E20;
+            transform: scale(0.98);
+        }
+
+        .banner-card.drag-over {
+            border-color: #1B5E20;
+            background: #E8F5E9;
+        }
+
+        /* ========== Banner Image ========== */
+        .banner-image {
+            width: 100%;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .banner-image:active { cursor: grabbing; }
+
+        .banner-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Placeholder images using CSS gradients */
+        .banner-image.img-1 {
+            background: linear-gradient(135deg, #1B5E20 0%, #4CAF50 50%, #81C784 100%);
+        }
+
+        .banner-image.img-2 {
+            background: linear-gradient(135deg, #0D47A1 0%, #1976D2 50%, #64B5F6 100%);
+        }
+
+        .banner-image.img-3 {
+            background: linear-gradient(135deg, #E65100 0%, #FF9800 50%, #FFB74D 100%);
+        }
+
+        .banner-image.img-4 {
+            background: linear-gradient(135deg, #4A148C 0%, #9C27B0 50%, #CE93D8 100%);
+        }
+
+        .banner-image.img-5 {
+            background: linear-gradient(135deg, #004D40 0%, #00897B 50%, #80CBC4 100%);
+        }
+
+        .banner-image.img-6 {
+            background: linear-gradient(135deg, #BF360C 0%, #F57C00 50%, #FFCC80 100%);
+        }
+
+        .banner-image .banner-text-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 20px 16px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.6));
+            color: #fff;
+        }
+
+        .banner-image .banner-text-overlay h3 {
+            font-size: 18px;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .banner-image .banner-text-overlay p {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* Sort handle */
+        .sort-handle {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 32px;
+            height: 32px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: background 0.3s;
+            z-index: 2;
+        }
+
+        .sort-handle:hover { background: rgba(27,94,32,0.8); }
+        .sort-handle:active { cursor: grabbing; }
+
+        .sort-handle svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        /* Sort order badge */
+        .sort-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        /* Status badge on image */
+        .banner-status-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 2;
+        }
+
+        .banner-status-badge.online {
+            background: rgba(82, 196, 26, 0.9);
+            color: #fff;
+        }
+
+        .banner-status-badge.offline {
+            background: rgba(245, 34, 45, 0.9);
+            color: #fff;
+        }
+
+        /* ========== Banner Info ========== */
+        .banner-info {
+            padding: 16px 20px;
+        }
+
+        .banner-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .banner-meta-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .banner-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .banner-link {
+            font-size: 12px;
+            color: #8c8c8c;
+            word-break: break-all;
+        }
+
+        .banner-meta-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .banner-time {
+            font-size: 12px;
+            color: #bfbfbf;
+        }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-tag.online { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .status-tag.online::before { background: #52c41a; }
+        .status-tag.offline { background: #fff1f0; color: #f5222d; border: 1px solid #ffa39e; }
+        .status-tag.offline::before { background: #f5222d; }
+
+        .banner-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .banner-actions .btn {
+            flex: 1;
+            height: 32px;
+            font-size: 13px;
+        }
+
+        /* ========== Drag Tip ========== */
+        .drag-tip {
+            background: #fff;
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border-left: 4px solid #1B5E20;
+        }
+
+        .drag-tip svg {
+            width: 18px;
+            height: 18px;
+            fill: #1B5E20;
+            flex-shrink: 0;
+        }
+
+        .drag-tip span {
+            font-size: 13px;
+            color: #595959;
+        }
+
+        .drag-tip strong {
+            color: #1B5E20;
+        }
+
+        /* ========== Modal ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-header h3 { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+
+        .modal-close {
+            width: 28px; height: 28px; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; border-radius: 4px;
+            font-size: 18px; color: #8c8c8c; transition: all 0.3s;
+            background: none; border: none;
+        }
+
+        .modal-close:hover { background: #f5f5f5; color: #333; }
+
+        .modal-body { padding: 24px; }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* ========== Form ========== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-group label .required {
+            color: #f5222d;
+            margin-left: 2px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #333;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            padding: 10px 12px;
+            resize: vertical;
+        }
+
+        .form-group input:hover,
+        .form-group select:hover,
+        .form-group textarea:hover { border-color: #1B5E20; }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #1B5E20;
+            box-shadow: 0 0 0 2px rgba(27,94,32,0.12);
+        }
+
+        .form-group .form-tip {
+            font-size: 12px;
+            color: #8c8c8c;
+            margin-top: 6px;
+        }
+
+        /* Upload area */
+        .upload-area {
+            width: 100%;
+            height: 160px;
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #1B5E20;
+            background: #E8F5E9;
+        }
+
+        .upload-area svg {
+            width: 40px;
+            height: 40px;
+            fill: #bfbfbf;
+            margin-bottom: 8px;
+        }
+
+        .upload-area:hover svg { fill: #1B5E20; }
+
+        .upload-area .upload-text {
+            font-size: 14px;
+            color: #8c8c8c;
+        }
+
+        .upload-area .upload-hint {
+            font-size: 12px;
+            color: #bfbfbf;
+            margin-top: 4px;
+        }
+
+        .confirm-text { font-size: 14px; color: #333; line-height: 1.6; }
+        .confirm-text strong { color: #f5222d; }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 1200px) {
+            .banner-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .banner-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- ========== Sidebar ========== -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+                </div>
+                <span class="logo-text">绿色碳咨询后台</span>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="menu-group-title">主菜单</div>
+
+                <a href="admin-dashboard.html" class="menu-item">
+                    <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M3,13h8V3H3V13z M3,21h8v-6H3V21z M13,21h8V11h-8V21z M13,3v6h8V3H13z"/></svg></span>
+                    首页仪表盘
+                </a>
+
+                <div>
+                    <div class="menu-item" onclick="toggleSubmenu(this)">
+                        <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M17,13H7v-2h10V13z M13,17H7v-2h6V17z M17,9H7V7h10V9z"/></svg></span>
+                        新闻管理
+                        <span class="arrow">&#9654;</span>
+                    </div>
+                    <div class="submenu-list">
+                        <a href="admin-news.html" class="menu-item">新闻列表</a>
+                        <a href="javascript:void(0)" class="menu-item">发布新闻</a>
+                        <a href="javascript:void(0)" class="menu-item">分类管理</a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="menu-item expanded" onclick="toggleSubmenu(this)">
+                        <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M21,19V5c0-1.1-0.9-2-2-2H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14C20.1,21,21,20.1,21,19z M8.5,13.5l2.5,3.01L14.5,12l4.5,6H5L8.5,13.5z"/></svg></span>
+                        Banner管理
+                        <span class="arrow">&#9654;</span>
+                    </div>
+                    <div class="submenu-list show">
+                        <a href="admin-banner.html" class="menu-item active">轮播图列表</a>
+                        <a href="javascript:void(0)" class="menu-item">添加轮播图</a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="menu-item" onclick="toggleSubmenu(this)">
+                        <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M16,18H8v-2h8V18z M16,14H8v-2h8V14z M13,9V3.5L18.5,9H13z"/></svg></span>
+                        内容管理
+                        <span class="arrow">&#9654;</span>
+                    </div>
+                    <div class="submenu-list">
+                        <a href="javascript:void(0)" class="menu-item">板块内容编辑</a>
+                        <a href="javascript:void(0)" class="menu-item">图片资源管理</a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="menu-item" onclick="toggleSubmenu(this)">
+                        <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12,7V3H2v18h20V7H12z M6,19H4v-2h2V19z M6,15H4v-2h2V15z M6,11H4V9h2V11z M6,7H4V5h2V7z M10,19H8v-2h2V19z M10,15H8v-2h2V15z M10,11H8V9h2V11z M10,7H8V5h2V7z M20,19h-8v-2h2v-2h-2v-2h2v-2h-2V9h8V19z M18,11h-2v2h2V11z M18,15h-2v2h2V15z"/></svg></span>
+                        项目管理
+                        <span class="arrow">&#9654;</span>
+                    </div>
+                    <div class="submenu-list">
+                        <a href="javascript:void(0)" class="menu-item">项目列表</a>
+                        <a href="javascript:void(0)" class="menu-item">发布项目</a>
+                    </div>
+                </div>
+
+                <div class="menu-group-title">系统</div>
+
+                <div>
+                    <div class="menu-item" onclick="toggleSubmenu(this)">
+                        <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></span>
+                        系统设置
+                        <span class="arrow">&#9654;</span>
+                    </div>
+                    <div class="submenu-list">
+                        <a href="javascript:void(0)" class="menu-item">管理员管理</a>
+                        <a href="javascript:void(0)" class="menu-item">网站设置</a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- ========== Main ========== -->
+        <div class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="breadcrumb">Banner管理 / <span>轮播图列表</span></div>
+                </div>
+                <div class="header-right">
+                    <div class="header-notification">
+                        <svg viewBox="0 0 24 24"><path d="M12,22c1.1,0,2-0.9,2-2h-4C10,21.1,10.9,22,12,22z M18,16v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-0.83-0.67-1.5-1.5-1.5S10.5,3.17,10.5,4v0.68C7.64,5.36,6,7.92,6,11v5l-2,2v1h16v-1L18,16z"/></svg>
+                        <span class="notification-dot"></span>
+                    </div>
+                    <div class="admin-info">
+                        <div class="admin-avatar">管</div>
+                        <div>
+                            <div class="admin-name">管理员</div>
+                            <div class="admin-role">超级管理员</div>
+                        </div>
+                    </div>
+                    <a href="admin-login.html" class="logout-btn">退出登录</a>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <h1 class="page-title">轮播图列表</h1>
+
+                <!-- Drag Tip -->
+                <div class="drag-tip">
+                    <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                    <span>拖拽卡片左上角的 <strong>排序手柄</strong> 可调整轮播图显示顺序，排序将实时保存</span>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn btn-primary" onclick="showModal('add')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6V13z"/></svg>
+                            添加轮播图
+                        </button>
+                        <button class="btn btn-danger">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                            批量删除
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        共 <strong style="color: #1B5E20;">6</strong> 张轮播图
+                    </div>
+                </div>
+
+                <!-- Banner Grid -->
+                <div class="banner-grid" id="bannerGrid">
+                    <!-- Banner 1 -->
+                    <div class="banner-card" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+                        <div class="banner-image img-1">
+                            <div class="sort-handle" title="拖拽排序">
+                                <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                            </div>
+                            <div class="sort-badge">1</div>
+                            <div class="banner-text-overlay">
+                                <h3>碳中和峰会 2026</h3>
+                                <p>共筑绿色未来，引领低碳发展</p>
+                            </div>
+                        </div>
+                        <div class="banner-info">
+                            <div class="banner-meta">
+                                <div class="banner-meta-left">
+                                    <div class="banner-title">碳中和峰会 2026</div>
+                                    <div class="banner-link">链接：/summit/2026</div>
+                                </div>
+                                <div class="banner-meta-right">
+                                    <span class="status-tag online">已上线</span>
+                                    <div class="banner-time">2026-04-20 更新</div>
+                                </div>
+                            </div>
+                            <div class="banner-actions">
+                                <button class="btn" onclick="showModal('edit')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z"/></svg>
+                                    编辑
+                                </button>
+                                <button class="btn" style="color: #fa8c16; border-color: #ffd591;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,14l-4-4h8L12,14z"/></svg>
+                                    下线
+                                </button>
+                                <button class="btn btn-danger" style="flex: 0.6;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner 2 -->
+                    <div class="banner-card" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+                        <div class="banner-image img-2">
+                            <div class="sort-handle" title="拖拽排序">
+                                <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                            </div>
+                            <div class="sort-badge">2</div>
+                            <div class="banner-text-overlay">
+                                <h3>碳交易服务平台</h3>
+                                <p>安全、高效、透明的碳资产交易</p>
+                            </div>
+                        </div>
+                        <div class="banner-info">
+                            <div class="banner-meta">
+                                <div class="banner-meta-left">
+                                    <div class="banner-title">碳交易服务平台</div>
+                                    <div class="banner-link">链接：/services/trading</div>
+                                </div>
+                                <div class="banner-meta-right">
+                                    <span class="status-tag online">已上线</span>
+                                    <div class="banner-time">2026-04-18 更新</div>
+                                </div>
+                            </div>
+                            <div class="banner-actions">
+                                <button class="btn" onclick="showModal('edit')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z"/></svg>
+                                    编辑
+                                </button>
+                                <button class="btn" style="color: #fa8c16; border-color: #ffd591;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,14l-4-4h8L12,14z"/></svg>
+                                    下线
+                                </button>
+                                <button class="btn btn-danger" style="flex: 0.6;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner 3 -->
+                    <div class="banner-card" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+                        <div class="banner-image img-3">
+                            <div class="sort-handle" title="拖拽排序">
+                                <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                            </div>
+                            <div class="sort-badge">3</div>
+                            <div class="banner-text-overlay">
+                                <h3>碳排放核算服务</h3>
+                                <p>精准核算，科学减排</p>
+                            </div>
+                        </div>
+                        <div class="banner-info">
+                            <div class="banner-meta">
+                                <div class="banner-meta-left">
+                                    <div class="banner-title">碳排放核算服务</div>
+                                    <div class="banner-link">链接：/services/accounting</div>
+                                </div>
+                                <div class="banner-meta-right">
+                                    <span class="status-tag online">已上线</span>
+                                    <div class="banner-time">2026-04-15 更新</div>
+                                </div>
+                            </div>
+                            <div class="banner-actions">
+                                <button class="btn" onclick="showModal('edit')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z"/></svg>
+                                    编辑
+                                </button>
+                                <button class="btn" style="color: #fa8c16; border-color: #ffd591;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,14l-4-4h8L12,14z"/></svg>
+                                    下线
+                                </button>
+                                <button class="btn btn-danger" style="flex: 0.6;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner 4 -->
+                    <div class="banner-card" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+                        <div class="banner-image img-4">
+                            <div class="sort-handle" title="拖拽排序">
+                                <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                            </div>
+                            <div class="sort-badge">4</div>
+                            <div class="banner-text-overlay">
+                                <h3>绿色认证咨询</h3>
+                                <p>专业认证，权威保障</p>
+                            </div>
+                        </div>
+                        <div class="banner-info">
+                            <div class="banner-meta">
+                                <div class="banner-meta-left">
+                                    <div class="banner-title">绿色认证咨询</div>
+                                    <div class="banner-link">链接：/services/certification</div>
+                                </div>
+                                <div class="banner-meta-right">
+                                    <span class="status-tag online">已上线</span>
+                                    <div class="banner-time">2026-04-12 更新</div>
+                                </div>
+                            </div>
+                            <div class="banner-actions">
+                                <button class="btn" onclick="showModal('edit')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z"/></svg>
+                                    编辑
+                                </button>
+                                <button class="btn" style="color: #fa8c16; border-color: #ffd591;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,14l-4-4h8L12,14z"/></svg>
+                                    下线
+                                </button>
+                                <button class="btn btn-danger" style="flex: 0.6;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner 5 -->
+                    <div class="banner-card" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+                        <div class="banner-image img-5">
+                            <div class="sort-handle" title="拖拽排序">
+                                <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                            </div>
+                            <div class="sort-badge">5</div>
+                            <div class="banner-text-overlay">
+                                <h3>ESG报告编制</h3>
+                                <p>全面披露，合规先行</p>
+                            </div>
+                        </div>
+                        <div class="banner-info">
+                            <div class="banner-meta">
+                                <div class="banner-meta-left">
+                                    <div class="banner-title">ESG报告编制</div>
+                                    <div class="banner-link">链接：/services/esg</div>
+                                </div>
+                                <div class="banner-meta-right">
+                                    <span class="status-tag offline">已下线</span>
+                                    <div class="banner-time">2026-04-10 更新</div>
+                                </div>
+                            </div>
+                            <div class="banner-actions">
+                                <button class="btn" onclick="showModal('edit')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z"/></svg>
+                                    编辑
+                                </button>
+                                <button class="btn" style="color: #52c41a; border-color: #b7eb8f;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9,16.17L4.83,12l-1.42,1.41L9,19L21,7l-1.41-1.41L9,16.17z"/></svg>
+                                    上线
+                                </button>
+                                <button class="btn btn-danger" style="flex: 0.6;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner 6 -->
+                    <div class="banner-card" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+                        <div class="banner-image img-6">
+                            <div class="sort-handle" title="拖拽排序">
+                                <svg viewBox="0 0 24 24"><path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,8c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S13.9,8,15,8z M15,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,10,15,10z M15,16c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S16.1,16,15,16z"/></svg>
+                            </div>
+                            <div class="sort-badge">6</div>
+                            <div class="banner-text-overlay">
+                                <h3>碳资产管理方案</h3>
+                                <p>盘活碳资产，实现价值最大化</p>
+                            </div>
+                        </div>
+                        <div class="banner-info">
+                            <div class="banner-meta">
+                                <div class="banner-meta-left">
+                                    <div class="banner-title">碳资产管理方案</div>
+                                    <div class="banner-link">链接：/services/asset</div>
+                                </div>
+                                <div class="banner-meta-right">
+                                    <span class="status-tag online">已上线</span>
+                                    <div class="banner-time">2026-04-08 更新</div>
+                                </div>
+                            </div>
+                            <div class="banner-actions">
+                                <button class="btn" onclick="showModal('edit')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3,17.25V21h3.75L17.81,9.94l-3.75-3.75L3,17.25z M20.71,7.04c0.39-0.39,0.39-1.02,0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41,0l-1.83,1.83l3.75,3.75L20.71,7.04z"/></svg>
+                                    编辑
+                                </button>
+                                <button class="btn" style="color: #fa8c16; border-color: #ffd591;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,14l-4-4h8L12,14z"/></svg>
+                                    下线
+                                </button>
+                                <button class="btn btn-danger" style="flex: 0.6;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Banner Modal -->
+    <div class="modal-overlay" id="bannerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加轮播图</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>轮播图标题 <span class="required">*</span></label>
+                    <input type="text" placeholder="请输入轮播图标题" />
+                </div>
+                <div class="form-group">
+                    <label>轮播图图片 <span class="required">*</span></label>
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <svg viewBox="0 0 24 24"><path d="M19.35,10.04C18.67,6.59,15.64,4,12,4C9.11,4,6.6,5.64,5.35,8.04C2.34,8.36,0,10.91,0,14c0,3.31,2.69,6,6,6h13c2.76,0,5-2.24,5-5C24,12.36,21.95,10.22,19.35,10.04z M14,13v4h-4v-4H7l5-5l5,5H14z"/></svg>
+                        <div class="upload-text">点击或拖拽图片到此区域上传</div>
+                        <div class="upload-hint">建议尺寸 1920x600，支持 JPG/PNG 格式，大小不超过 2MB</div>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+                </div>
+                <div class="form-group">
+                    <label>副标题</label>
+                    <input type="text" placeholder="请输入副标题（选填）" />
+                </div>
+                <div class="form-group">
+                    <label>跳转链接</label>
+                    <input type="text" placeholder="请输入跳转链接（选填）" />
+                    <div class="form-tip">点击轮播图后跳转的页面地址</div>
+                </div>
+                <div class="form-group">
+                    <label>排序权重</label>
+                    <input type="number" value="1" min="1" placeholder="数字越大越靠前" />
+                    <div class="form-tip">数字越大，轮播图显示越靠前</div>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select>
+                        <option value="online">已上线</option>
+                        <option value="offline">已下线</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideModal()">取消</button>
+                <button class="btn btn-primary" onclick="hideModal()">确认保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal" style="width: 420px;">
+            <div class="modal-header">
+                <h3>确认删除</h3>
+                <button class="modal-close" onclick="hideDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-text">
+                    确定要删除该轮播图吗？此操作<strong>不可恢复</strong>，删除后图片资源将一并移除。
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideDeleteModal()">取消</button>
+                <button class="btn btn-primary" style="background: #f5222d; border-color: #f5222d;" onclick="hideDeleteModal()">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 子菜单展开/收起
+        function toggleSubmenu(el) {
+            const submenu = el.nextElementSibling;
+            const isExpanded = el.classList.contains('expanded');
+            document.querySelectorAll('.menu-item.expanded').forEach(item => {
+                item.classList.remove('expanded');
+                if (item.nextElementSibling && item.nextElementSibling.classList.contains('submenu-list')) {
+                    item.nextElementSibling.classList.remove('show');
+                }
+            });
+            if (!isExpanded) {
+                el.classList.add('expanded');
+                if (submenu) submenu.classList.add('show');
+            }
+        }
+
+        // Modal
+        function showModal(type) {
+            const modal = document.getElementById('bannerModal');
+            const title = document.getElementById('modalTitle');
+            if (type === 'add') {
+                title.textContent = '添加轮播图';
+            } else {
+                title.textContent = '编辑轮播图';
+            }
+            modal.classList.add('show');
+        }
+
+        function hideModal() {
+            document.getElementById('bannerModal').classList.remove('show');
+        }
+
+        function hideDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+        }
+
+        // Drag & Drop
+        let dragSrcEl = null;
+
+        function handleDragStart(e) {
+            dragSrcEl = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            this.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            e.preventDefault();
+
+            if (dragSrcEl !== this) {
+                // Swap content
+                const srcInnerHTML = dragSrcEl.innerHTML;
+                dragSrcEl.innerHTML = this.innerHTML;
+                this.innerHTML = srcInnerHTML;
+
+                // Re-attach event listeners
+                const cards = document.querySelectorAll('.banner-card');
+                cards.forEach(card => {
+                    card.ondragstart = handleDragStart;
+                    card.ondragover = handleDragOver;
+                    card.ondragenter = handleDragEnter;
+                    card.ondragleave = handleDragLeave;
+                    card.ondrop = handleDrop;
+                    card.ondragend = handleDragEnd;
+                });
+
+                // Update sort badges
+                updateSortBadges();
+            }
+
+            this.classList.remove('drag-over');
+        }
+
+        function handleDragEnd(e) {
+            document.querySelectorAll('.banner-card').forEach(card => {
+                card.classList.remove('dragging', 'drag-over');
+            });
+        }
+
+        function updateSortBadges() {
+            const cards = document.querySelectorAll('.banner-card');
+            cards.forEach((card, index) => {
+                const badge = card.querySelector('.sort-badge');
+                if (badge) {
+                    badge.textContent = index + 1;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
